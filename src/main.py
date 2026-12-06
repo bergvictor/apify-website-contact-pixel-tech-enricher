@@ -28,15 +28,20 @@ async def main() -> None:
 
         sem = asyncio.Semaphore(concurrency)
         limits = httpx.Limits(max_connections=concurrency * 2, max_keepalive_connections=concurrency)
+        stats = {"total": len(domains), "ok": 0, "failed": 0}
         async with httpx.AsyncClient(headers=HEADERS, timeout=timeout_s, limits=limits) as client:
             async def _run_one(dom: str) -> None:
                 async with sem:
                     row = await enrich_domain(dom, client, max_pages=max_pages)
                     await Actor.push_data(row)
                     if row.get("ok"):
+                        stats["ok"] += 1
                         try:
                             await Actor.charge(event_name="domain-enriched", count=1)
                         except Exception:
                             pass
+                    else:
+                        stats["failed"] += 1
 
             await asyncio.gather(*(_run_one(d) for d in domains))
+        await Actor.set_value("OUTPUT", stats)

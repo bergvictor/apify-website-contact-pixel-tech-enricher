@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Website Contact, Ad Pixel & Tech Enricher Output",
+  "description": "One structured JSON item per input domain in the default dataset (emails, phones, WhatsApp, booking links, social profiles, 14 ad pixels, and CMS/tech stack), plus a run summary record in the default key-value store.",
+  "properties": {
+    "enrichedDomains": {
+      "type": "string",
+      "title": "Enriched domains",
+      "description": "Dataset items with prioritized emails, phones, WhatsApp, booking links, socials, adPixels, techStack, pagesScanned, and status. Unreachable domains are marked ok=false and are never charged.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run summary",
+      "description": "OUTPUT record with total, ok, and failed domain counts for the run.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    }
+  }
+}
