@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "website-contact-pixel-tech-enricher",
+  "title": "Website Contact, Email, Ad Pixel & Tech Stack Enricher (Fast B2B / n8n / MCP)",
+  "description": "Fast zero-proxy B2B website enricher for n8n, Make, and AI agents (MCP). Extracts verified emails, phones, WhatsApp, booking links, social profiles, CMS/tech stack, and active ad pixels (Meta, TikTok, Google Ads, GA4, Klaviyo, LinkedIn) from any list of domains in seconds.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 4096,
+  "defaultMemoryMbytes": 512,
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": "../",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

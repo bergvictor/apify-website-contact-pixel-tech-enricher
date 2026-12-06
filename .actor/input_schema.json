@@ -1,0 +1,39 @@
+{
+  "title": "Website Contact, Ad Pixel & Tech Stack Enricher Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Domains or Website URLs",
+      "type": "array",
+      "description": "List of company domains or URLs to enrich (e.g. 'stripe.com', 'https://example.com').",
+      "editor": "stringList",
+      "prefill": ["https://stripe.com", "https://shopify.com"]
+    },
+    "maxPagesPerDomain": {
+      "title": "Max pages per domain",
+      "type": "integer",
+      "description": "Homepage plus up to N discovered contact/about/imprint pages (1-6).",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 6
+    },
+    "concurrency": {
+      "title": "Concurrent domains",
+      "type": "integer",
+      "description": "How many domains to enrich in parallel (1-25).",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 25
+    },
+    "timeoutSeconds": {
+      "title": "HTTP timeout (seconds)",
+      "type": "integer",
+      "description": "Per-page request timeout in seconds.",
+      "default": 12,
+      "minimum": 4,
+      "maximum": 30
+    }
+  },
+  "required": ["domains"]
+}

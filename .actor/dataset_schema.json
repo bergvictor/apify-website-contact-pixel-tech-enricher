@@ -1,0 +1,40 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "domain": { "type": "string" },
+      "url": { "type": "string" },
+      "ok": { "type": "boolean" },
+      "title": { "type": "string" },
+      "emails": { "type": "array", "items": { "type": "string" } },
+      "phones": { "type": "array", "items": { "type": "string" } },
+      "whatsapp": { "type": "array", "items": { "type": "string" } },
+      "bookingLinks": { "type": "array", "items": { "type": "string" } },
+      "socials": { "type": "object" },
+      "adPixels": { "type": "array", "items": { "type": "string" } },
+      "techStack": { "type": "array", "items": { "type": "string" } },
+      "pagesScanned": { "type": "integer" },
+      "error": { "type": ["string", "null"] }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Enriched B2B Contacts & Pixels",
+      "transformation": {
+        "fields": ["domain", "ok", "emails", "phones", "adPixels", "techStack", "socials", "bookingLinks"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "ok": { "label": "OK", "format": "boolean" },
+          "emails": { "label": "Emails", "format": "array" },
+          "phones": { "label": "Phones", "format": "array" },
+          "adPixels": { "label": "Ad Pixels", "format": "array" },
+          "techStack": { "label": "Tech Stack", "format": "array" }
+        }
+      }
+    }
+  }
+}
