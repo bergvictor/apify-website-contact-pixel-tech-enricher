@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ipaddress
+import json
 import re
 import socket
 from urllib.parse import urljoin, urlparse
@@ -18,10 +19,19 @@ JUNK_EMAIL_DOMAINS = {
     "yourbrand.com", "yourdomain.com", "yoursite.com", "yourcompany.com", "company.com",
     "acme.com", "test.com", "website.com",
 }
-JUNK_EMAIL_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif", ".css", ".js", ".woff")
+JUNK_EMAIL_LOCALS = {
+    "example", "test", "testing", "user", "username", "name", "email", "you", "yourname",
+    "placeholder", "someone", "john.doe", "jane.doe", "firstname.lastname", "noreply",
+    "no-reply", "donotreply", "do-not-reply", "mailer-daemon", "postmaster",
+}
+JUNK_EMAIL_EXTS = (
+    ".png", ".jpg", ".jpeg", ".webp", ".avif", ".svg", ".gif", ".ico",
+    ".css", ".js", ".mjs", ".map", ".woff", ".woff2", ".ttf", ".mp4", ".webm", ".json", ".xml",
+)
 PRIORITY_PREFIXES = ("founder", "ceo", "hello", "sales", "contact", "hi", "info", "partners", "press", "team")
 
 CONTACT_HINTS = ("contact", "about", "imprint", "impressum", "kontakt", "om-oss", "team", "legal", "privacy")
+PRICING_HINTS = ("/pricing", "/plans", "/packages", "/priser")
 
 SOCIAL_PATTERNS: dict[str, re.Pattern[str]] = {
     "linkedin": re.compile(r"https?://(?:[\w\-]+\.)?linkedin\.com/(?:company|in)/[A-Za-z0-9\-_%]+", re.I),
@@ -54,6 +64,13 @@ PIXEL_SIGNATURES: list[tuple[str, re.Pattern[str]]] = [
     ("HubSpot", re.compile(r"js\.hs-scripts\.com|js\.hsforms\.net", re.I)),
     ("PostHog", re.compile(r"posthog\.init|app\.posthog\.com|us\.i\.posthog\.com", re.I)),
     ("Plausible", re.compile(r"plausible\.io/js/", re.I)),
+    ("Segment", re.compile(r"cdn\.segment\.com/analytics\.js|analytics\.load\s*\(", re.I)),
+    ("Mixpanel", re.compile(r"cdn\.mxpnl\.com|mixpanel\.init\s*\(", re.I)),
+    ("Amplitude", re.compile(r"cdn\.amplitude\.com|amplitude\.getInstance", re.I)),
+    ("FullStory", re.compile(r"fullstory\.com/s/fs\.js", re.I)),
+    ("Reddit Pixel", re.compile(r"redditstatic\.com/ads/pixel\.js|rdt\s*\(\s*['\"]init['\"]", re.I)),
+    ("X/Twitter Pixel", re.compile(r"static\.ads-twitter\.com/uwt\.js|twq\s*\(\s*['\"]init['\"]", re.I)),
+    ("Cloudflare Web Analytics", re.compile(r"static\.cloudflareinsights\.com/beacon\.min\.js", re.I)),
 ]
 
 TECH_SIGNATURES: list[tuple[str, re.Pattern[str]]] = [
@@ -68,10 +85,13 @@ TECH_SIGNATURES: list[tuple[str, re.Pattern[str]]] = [
     ("Nuxt", re.compile(r"__NUXT__|/_nuxt/", re.I)),
     ("Ghost", re.compile(r"content=\"Ghost|ghost-portal", re.I)),
     ("Stripe", re.compile(r"js\.stripe\.com|buy\.stripe\.com", re.I)),
+    ("Paddle", re.compile(r"cdn\.paddle\.com/paddle", re.I)),
+    ("Lemon Squeezy", re.compile(r"lemonsqueezy\.com|assets\.lemonsqueezy\.com", re.I)),
     ("Intercom", re.compile(r"widget\.intercom\.io|intercomSettings", re.I)),
     ("Crisp", re.compile(r"client\.crisp\.chat", re.I)),
     ("Zendesk", re.compile(r"static\.zdassets\.com", re.I)),
     ("Smartsupp", re.compile(r"smartsuppchat\.com", re.I)),
+    ("Drift", re.compile(r"js\.driftt\.com", re.I)),
     ("Triple Whale", re.compile(r"api\.config-security\.com|triplepixel", re.I)),
 ]
 
@@ -108,8 +128,8 @@ def _clean_emails(found: set[str], domain: str) -> list[str]:
         low = e.lower().strip(".,;:)")
         if any(low.endswith(ext) for ext in JUNK_EMAIL_EXTS):
             continue
-        dom = low.split("@", 1)[1]
-        if dom in JUNK_EMAIL_DOMAINS or dom.endswith(".png") or dom.endswith(".jpg"):
+        local, dom = low.split("@", 1)
+        if local in JUNK_EMAIL_LOCALS or dom in JUNK_EMAIL_DOMAINS or dom.startswith("example."):
             continue
         clean.append(low)
 
@@ -128,15 +148,67 @@ def extract_page_signals(html: str, page_url: str, headers: dict[str, str] | Non
     soup = BeautifulSoup(html, "html.parser")
     title = soup.title.get_text(" ", strip=True)[:160] if soup.title else ""
 
-    html_no_placeholders = re.sub(r'placeholder\s*=\s*(["\']).*?\1', "", html, flags=re.I)
-    emails: set[str] = set(EMAIL_RE.findall(html_no_placeholders))
+    html_clean = re.sub(r'placeholder\s*=\s*(["\']).*?\1', "", html, flags=re.I)
+    html_clean = re.sub(r"\\u00[0-9a-fA-F]{2}", " ", html_clean)
+    emails: set[str] = set(EMAIL_RE.findall(html_clean))
     phones: set[str] = set()
     whatsapp: set[str] = set(WHATSAPP_RE.findall(html))
     bookings: set[str] = set(BOOKING_RE.findall(html))
     socials: dict[str, str] = {}
     contact_links: list[str] = []
-
+    pricing_url: str | None = None
+    company_name: str | None = None
     base_host = urlparse(page_url).netloc.lower().removeprefix("www.")
+    org_types = {"organization", "corporation", "localbusiness", "professionalservice", "store", "softwareapplication"}
+
+    # Parse Schema.org JSON-LD for official company name, email, phone, and sameAs socials
+    def _walk_ld(obj: object) -> None:
+        nonlocal company_name
+        if isinstance(obj, list):
+            for it in obj:
+                _walk_ld(it)
+            return
+        if not isinstance(obj, dict):
+            return
+        raw_t = obj.get("@type")
+        otypes = {str(t).lower() for t in (raw_t if isinstance(raw_t, list) else [raw_t]) if t}
+        if not company_name and (otypes & org_types):
+            ref_url = str(obj.get("url") or obj.get("@id") or "").lower()
+            ref_host = urlparse(ref_url).netloc.removeprefix("www.") if ref_url.startswith("http") else ""
+            if not ref_host or ref_host == base_host or ref_host.endswith("." + base_host):
+                nm = str(obj.get("name") or "").strip()
+                if nm:
+                    company_name = nm[:120]
+        em = obj.get("email")
+        if isinstance(em, str):
+            em_clean = em.replace("mailto:", "").strip()
+            if EMAIL_RE.fullmatch(em_clean):
+                emails.add(em_clean)
+        tel = obj.get("telephone")
+        if isinstance(tel, str):
+            raw_p = re.sub(r"[^\d+]", "", tel)
+            if 7 <= len(re.sub(r"\D", "", raw_p)) <= 16:
+                phones.add(raw_p)
+        same_as = obj.get("sameAs")
+        for s_item in (same_as if isinstance(same_as, list) else ([same_as] if isinstance(same_as, str) else [])):
+            if not isinstance(s_item, str):
+                continue
+            for net, pat in SOCIAL_PATTERNS.items():
+                if net not in socials and pat.match(s_item.strip()):
+                    socials[net] = s_item.strip().split("?", 1)[0].rstrip("/")
+        for v in obj.values():
+            if isinstance(v, (dict, list)):
+                _walk_ld(v)
+
+    for sc in soup.find_all("script", attrs={"type": re.compile(r"ld\+json", re.I)}):
+        raw_ld = sc.string or sc.get_text()
+        if not raw_ld or len(raw_ld) > 200_000:
+            continue
+        try:
+            _walk_ld(json.loads(raw_ld))
+        except Exception:
+            pass
+
     for a in soup.find_all("a", href=True):
         href = str(a["href"]).strip()
         if href.lower().startswith("mailto:"):
@@ -161,8 +233,10 @@ def extract_page_signals(html: str, page_url: str, headers: dict[str, str] | Non
             if pu.scheme in ("http", "https") and pu.netloc.lower().removeprefix("www.") == base_host:
                 path_low = (pu.path or "").lower()
                 text_low = a.get_text(" ", strip=True).lower()
+                clean_link = f"{pu.scheme}://{pu.netloc}{pu.path}".rstrip("/")
+                if not pricing_url and (any(path_low.startswith(ph) for ph in PRICING_HINTS) or text_low in {"pricing", "plans"}):
+                    pricing_url = clean_link
                 if any(h in path_low or h in text_low for h in CONTACT_HINTS):
-                    clean_link = f"{pu.scheme}://{pu.netloc}{pu.path}".rstrip("/")
                     if clean_link not in contact_links and clean_link != page_url.rstrip("/"):
                         contact_links.append(clean_link)
 
@@ -180,12 +254,19 @@ def extract_page_signals(html: str, page_url: str, headers: dict[str, str] | Non
     pixels = [name for name, pat in PIXEL_SIGNATURES if pat.search(blob)]
     tech = [name for name, pat in TECH_SIGNATURES if pat.search(blob)]
     if headers:
-        server = headers.get("server", "").lower()
-        if "cloudflare" in server or "cf-ray" in {k.lower() for k in headers}:
+        hdr_keys = {k.lower(): v.lower() for k, v in headers.items()}
+        server = hdr_keys.get("server", "")
+        if "cloudflare" in server or "cf-ray" in hdr_keys:
             tech.append("Cloudflare")
+        if "vercel" in server or "x-vercel-id" in hdr_keys:
+            tech.append("Vercel")
+        if "netlify" in server or "x-nf-request-id" in hdr_keys:
+            tech.append("Netlify")
 
     return {
         "title": title,
+        "companyName": company_name,
+        "pricingUrl": pricing_url,
         "emails": emails,
         "phones": phones,
         "whatsapp": whatsapp,
@@ -219,6 +300,8 @@ async def enrich_domain(
     all_pixels: set[str] = set()
     all_tech: set[str] = set()
     title = ""
+    company_name: str | None = None
+    pricing_url: str | None = None
     final_url = url
     scanned = 0
 
@@ -229,6 +312,8 @@ async def enrich_domain(
         sig = extract_page_signals(r.text, final_url, dict(r.headers))
         scanned += 1
         title = sig["title"]
+        company_name = sig["companyName"]
+        pricing_url = sig["pricingUrl"]
         all_emails |= sig["emails"]
         all_phones |= sig["phones"]
         all_wa |= sig["whatsapp"]
@@ -244,6 +329,8 @@ async def enrich_domain(
                     continue
                 esig = extract_page_signals(er.text, str(er.url), dict(er.headers))
                 scanned += 1
+                company_name = company_name or esig["companyName"]
+                pricing_url = pricing_url or esig["pricingUrl"]
                 all_emails |= esig["emails"]
                 all_phones |= esig["phones"]
                 all_wa |= esig["whatsapp"]
@@ -259,7 +346,9 @@ async def enrich_domain(
             "domain": host,
             "url": final_url,
             "ok": False,
+            "companyName": None,
             "title": "",
+            "pricingUrl": None,
             "emails": [],
             "phones": [],
             "whatsapp": [],
@@ -275,7 +364,9 @@ async def enrich_domain(
         "domain": host.removeprefix("www."),
         "url": final_url,
         "ok": True,
+        "companyName": company_name,
         "title": title,
+        "pricingUrl": pricing_url,
         "emails": _clean_emails(all_emails, host),
         "phones": sorted(all_phones)[:10],
         "whatsapp": sorted(all_wa)[:5],

@@ -6,7 +6,9 @@
       "domain": { "type": "string" },
       "url": { "type": "string" },
       "ok": { "type": "boolean" },
+      "companyName": { "type": ["string", "null"] },
       "title": { "type": "string" },
+      "pricingUrl": { "type": ["string", "null"] },
       "emails": { "type": "array", "items": { "type": "string" } },
       "phones": { "type": "array", "items": { "type": "string" } },
       "whatsapp": { "type": "array", "items": { "type": "string" } },
@@ -22,17 +24,19 @@
     "overview": {
       "title": "Enriched B2B Contacts & Pixels",
       "transformation": {
-        "fields": ["domain", "ok", "emails", "phones", "adPixels", "techStack", "socials", "bookingLinks"]
+        "fields": ["domain", "companyName", "ok", "emails", "phones", "adPixels", "techStack", "pricingUrl", "socials", "bookingLinks"]
       },
       "display": {
         "component": "table",
         "properties": {
           "domain": { "label": "Domain", "format": "text" },
+          "companyName": { "label": "Company", "format": "text" },
           "ok": { "label": "OK", "format": "boolean" },
           "emails": { "label": "Emails", "format": "array" },
           "phones": { "label": "Phones", "format": "array" },
           "adPixels": { "label": "Ad Pixels", "format": "array" },
-          "techStack": { "label": "Tech Stack", "format": "array" }
+          "techStack": { "label": "Tech Stack", "format": "array" },
+          "pricingUrl": { "label": "Pricing URL", "format": "link" }
         }
       }
     }

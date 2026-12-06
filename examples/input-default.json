@@ -1,0 +1,7 @@
+{
+  "domains": [
+    "https://stripe.com",
+    "https://shopify.com"
+  ],
+  "maxPagesPerDomain": 2
+}
