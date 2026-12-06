@@ -45,7 +45,7 @@ HOME_HTML = """
   <img src="noise@20aq.289c1f1d.avif" />
   <input type="email" placeholder="you@yourbrand.com" />
   <input type="email" placeholder="jane@actualcompany.io" />
-  <p>Ignore test@sentry.io, m.thornton@example.co.uk, example@nordicglow.no, noreply@nordicglow.no and reach \\u003efounder@nordicglow.no</p>
+  <p>Integrates with WooCommerce stores worldwide. Ignore test@sentry.io, m.thornton@example.co.uk, example@nordicglow.no, noreply@nordicglow.no and reach \\u003efounder@nordicglow.no</p>
 </body>
 </html>
 """
@@ -79,6 +79,7 @@ def test_extract_signals_pixels_tech_and_contacts() -> None:
     assert "Google Analytics 4" in sig["adPixels"]
     assert "Segment" in sig["adPixels"]
     assert "Shopify" in sig["techStack"]
+    assert "WooCommerce" not in sig["techStack"]
     assert "Cloudflare" in sig["techStack"]
     assert "Vercel" in sig["techStack"]
     assert sig["socials"]["instagram"] == "https://www.instagram.com/nordicglow"

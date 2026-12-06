@@ -75,7 +75,7 @@ PIXEL_SIGNATURES: list[tuple[str, re.Pattern[str]]] = [
 
 TECH_SIGNATURES: list[tuple[str, re.Pattern[str]]] = [
     ("Shopify", re.compile(r"cdn\.shopify\.com|Shopify\.theme|myshopify\.com", re.I)),
-    ("WooCommerce", re.compile(r"woocommerce|wc-block-", re.I)),
+    ("WooCommerce", re.compile(r"/wp-content/plugins/woocommerce|wc-block-|woocommerce-js|woocommerce_params|class=\"[^\"]*woocommerce", re.I)),
     ("WordPress", re.compile(r"/wp-content/|/wp-includes/|content=\"WordPress", re.I)),
     ("Webflow", re.compile(r"assets\.website-files\.com|cdn\.prod\.website-files\.com|data-wf-site", re.I)),
     ("Framer", re.compile(r"framerusercontent\.com|content=\"Framer", re.I)),
@@ -208,6 +208,13 @@ def extract_page_signals(html: str, page_url: str, headers: dict[str, str] | Non
             _walk_ld(json.loads(raw_ld))
         except Exception:
             pass
+
+    if not company_name:
+        og = soup.find("meta", attrs={"property": re.compile(r"^og:site_name$", re.I)}) or soup.find("meta", attrs={"name": re.compile(r"^application-name$", re.I)})
+        if og and og.get("content"):
+            nm = str(og["content"]).strip()
+            if nm:
+                company_name = nm[:120]
 
     for a in soup.find_all("a", href=True):
         href = str(a["href"]).strip()
