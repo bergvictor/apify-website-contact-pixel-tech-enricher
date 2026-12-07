@@ -149,7 +149,7 @@ def extract_page_signals(html: str, page_url: str, headers: dict[str, str] | Non
     title = soup.title.get_text(" ", strip=True)[:160] if soup.title else ""
 
     html_clean = re.sub(r'placeholder\s*=\s*(["\']).*?\1', "", html, flags=re.I)
-    html_clean = re.sub(r"\\u00[0-9a-fA-F]{2}", " ", html_clean)
+    html_clean = re.sub(r"\\u00[0-9a-fA-F]{2}|\\[nrt]", " ", html_clean)
     emails: set[str] = set(EMAIL_RE.findall(html_clean))
     phones: set[str] = set()
     whatsapp: set[str] = set(WHATSAPP_RE.findall(html))
@@ -215,6 +215,13 @@ def extract_page_signals(html: str, page_url: str, headers: dict[str, str] | Non
             nm = str(og["content"]).strip()
             if nm:
                 company_name = nm[:120]
+    if not company_name and title:
+        # Take clean brand segment from title (e.g. "Aidn: En enklere..." -> "Aidn")
+        brand = re.split(r"\s*[\|\-–—:]\s*", title)[0].strip()
+        if 2 <= len(brand) <= 48 and len(brand.split()) <= 5:
+            company_name = brand
+    elif company_name and ":" in company_name and len(company_name) > 24:
+        company_name = company_name.split(":", 1)[0].strip()
 
     for a in soup.find_all("a", href=True):
         href = str(a["href"]).strip()
