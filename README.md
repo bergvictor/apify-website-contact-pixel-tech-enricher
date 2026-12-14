@@ -2,7 +2,7 @@
 
 Zero-proxy, sub-2-second B2B website enrichment built for **n8n**, **Make**, **Clay**, sales agencies, and **Model Context Protocol (MCP)** AI agents.
 
-> **Try our 10 free live browser checkers (zero signup):** [vimplement-tools.pages.dev](https://vimplement-tools.pages.dev) — instant email MX, AI Search GEO, Shopify, Brreg, podcast & API lookups before automating bulk enrichment here.
+> **Try our [14 Free Live Browser Tools](https://vimplement-tools.pages.dev) (zero signup):** instant email MX, AI Search GEO, Shopify, Brreg, podcast, SEC Form D, SAM.gov, EU TED & USASpending lookups before automating bulk enrichment here.
 
 ## What it extracts per domain
 - **Company Identity & Pricing URL** — official `companyName` from Schema.org JSON-LD (`Organization` / `LocalBusiness`) and discovered `/pricing` or `/plans` page
@@ -43,5 +43,7 @@ Scans the homepage plus automatically discovered `/contact`, `/about`, or `/impr
 - [Career Site Job Scraper](https://apify.com/vimplement/career-site-jobs) — Direct ATS career page job extractor.
 - [AI Search (GEO) & llms.txt Readiness Auditor](https://apify.com/vimplement/ai-search-geo-llms-txt-readiness-auditor) — Audit `robots.txt` AI bots (`GPTBot`, `ClaudeBot`, `PerplexityBot`), `/llms.txt`, `sitemap.xml`, Schema.org & 0–100 GEO score (`$5/1k`).
 - [Podcast Host Email, RSS Feed & Episode Scraper](https://apify.com/vimplement/podcast-rss-host-email-episode-scraper) — Zero-proxy Apple Podcasts & RSS host `<itunes:email>`, active status, sponsors, MP3 & transcripts (`$5/1k`).
-- [Free n8n Workflows & Claude/Cursor MCP Configs](https://github.com/bergvictor/vimplement-mcp-toolkit) — Ready-to-import n8n workflows & MCP configs for all 14 zero-proxy Actors.
-- [10 Free Live Browser Checkers](https://vimplement-tools.pages.dev) — Zero-signup live checkers for email MX, AI Search GEO, Shopify, Brreg, podcasts, SEC Form D, SAM.gov, ClinicalTrials & OpenFDA.
+- [15 Free n8n Workflows & MCP Configs](https://github.com/bergvictor/vimplement-mcp-toolkit) — Ready-to-import n8n workflows & Claude/Cursor MCP configs for all [16+ Zero-Proxy Apify APIs](https://apify.com/vimplement).
+- [14 Free Live Browser Tools](https://vimplement-tools.pages.dev) — Zero-signup live checkers for email MX, AI Search GEO, Shopify, Brreg, podcasts, SEC Form D, SAM.gov, EU TED, USASpending, ClinicalTrials & OpenFDA.
+
+> **Need a custom Slack/HubSpot/Clay daily alert pipeline?** Book a $299 flat 48h setup: https://www.vimplement.com/en/book?need=weekly-workflow&service=aiAutomation
