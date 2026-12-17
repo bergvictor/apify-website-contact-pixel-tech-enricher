@@ -1,8 +1,43 @@
 # Website Contact, Ad Pixel & Tech Stack Enricher (Fast B2B / n8n / MCP)
 
-Zero-proxy, sub-2-second B2B website enrichment built for **n8n**, **Make**, **Clay**, sales agencies, and **Model Context Protocol (MCP)** AI agents.
+Zero-proxy, sub-2-second B2B website enrichment built for **n8n**, **Make**, **Clay**, sales agencies, and **Model Context Protocol (MCP)** AI agents — extract prioritized emails, phones, WhatsApp, booking links, social profiles, 21+ ad pixels, and 22+ tech-stack signals at **`$5 / 1,000` domains** (`$0.005/domain`, `$0/mo` minimum).
 
-> **Try our [20 Free Live Browser Tools](https://vimplement-tools.pages.dev) (zero signup):** instant email MX, AI Search GEO, Shopify, Brreg, podcast, SEC Form D/4/13F, SAM.gov, EU TED, USASpending & OpenFDA lookups before automating bulk enrichment here.
+> **Try free & compare before you automate:**
+> - **Free Live Browser Checkers (zero signup):** [Free AI Search (GEO) Checker](https://vimplement-tools.pages.dev/ai-search-checker/) · [Free Email MX / SPF / DMARC Checker](https://vimplement-tools.pages.dev/email-mx-checker/)
+> - **BOFU Comparison & Guide:** [B2B Lead Enrichment & RAG API Suite (vs Clay & Apollo)](https://vimplement-tools.pages.dev/b2b-lead-enrichment-rag-api/) · [Claude Code MCP Data APIs Guide](https://vimplement-tools.pages.dev/guides/claude-code-mcp-data-apis/)
+> - **Ecosystem & Setup:** [22 Free Tools](https://vimplement-tools.pages.dev) · [22 MIT n8n Workflows](https://vimplement-tools.pages.dev/n8n-templates/) · [22 Live APIs](https://apify.com/vimplement) · [Done-For-You 48h Pipeline Setup (`$299` flat)](https://vimplement-tools.pages.dev/dfy-setup/?preset=b2b)
+
+## Why Use This API vs Clay, Apollo & BuiltWith
+
+| Feature | This Actor (`vimplement`) | Clay (`$149–$800/mo`) | Apollo (`$59–$149/mo`) | BuiltWith (`$295+/mo`) |
+| --- | --- | --- | --- | --- |
+| **Pricing** | **`$5 / 1,000` domains** (`$0.005/domain`, `$0/mo`) | Monthly credits + seat lock-in | Per-seat + export credits | Monthly or annual subscription |
+| **Data Freshness** | **Live 2-hop crawl (`/contact`, `/about`, `/imprint`)** | Waterfall of cached vendors | Static contact database | Periodic tech index |
+| **Emails, Phones & Booking** | **Ranked emails, `tel:`, WhatsApp, Calendly/Cal.com** | Multi-credit enrichment stack | Contacts only (no booking links) | Limited / separate lookup |
+| **Ad Pixels & Tech Stack** | **21+ pixels + 22+ CMS/hosting/payment tools** | Extra enrichment credits | Not included | Tech stack only |
+| **Failed / Blocked Domains** | **`$0` charged** (zero proxies needed) | Waterfall steps still burn credits | Credit-based | Flat subscription |
+| **MCP + n8n Native** | **Yes** (Official MCP Registry + MIT n8n workflows) | Webhooks / Claygent | REST API / no native MCP | REST API / no native MCP |
+
+## 10-Second Claude Code / Cursor MCP Setup
+
+Add this to Claude Desktop, Claude Code, Cursor, VS Code, or Windsurf (or generate multi-Actor configs at **[vimplement-tools.pages.dev/mcp-server/](https://vimplement-tools.pages.dev/mcp-server/)**):
+
+```json
+{
+  "mcpServers": {
+    "website-contact-enricher": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?actors=vimplement/website-contact-pixel-tech-enricher",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}
+```
+
+- **n8n Synchronous Endpoint:** `POST https://api.apify.com/v2/acts/vimplement~website-contact-pixel-tech-enricher/run-sync-get-dataset-items`
+- **Done-For-You 48h B2B Pipeline (`$299` flat):** [Get enrichment + MX verification wired into HubSpot, Clay, Slack, or n8n](https://vimplement-tools.pages.dev/dfy-setup/?preset=b2b) — `$0` retainer.
 
 ## What it extracts per domain
 - **Company Identity & Pricing URL** — official `companyName` from Schema.org JSON-LD (`Organization` / `LocalBusiness`) and discovered `/pricing` or `/plans` page
@@ -26,25 +61,22 @@ Content-Type: application/json
 }
 ```
 
-## Quickstart: AI Agents (Apify MCP Server)
-Connect this Actor as a live B2B enrichment tool in Claude Desktop, Cursor, or any MCP client using the hosted Apify MCP Server:
-- Server URL: `https://mcp.apify.com/?actors=vimplement/website-contact-pixel-tech-enricher`
-- Ask your agent: *"Enrich these 20 prospects, filter for Shopify brands running Meta Pixel + Klaviyo, and list their founder/sales emails and Calendly links."*
-
 ## Fast 2-hop enrichment & fair Pay-Per-Event pricing
-Scans the homepage plus automatically discovered `/contact`, `/about`, or `/imprint` pages with pure async HTTP (no heavy browser or proxy overhead). Pay-Per-Event pricing: **`$0.005` per enriched domain** (unreachable or blocked domains are never charged).
+Scans the homepage plus automatically discovered `/contact`, `/about`, or `/imprint` pages with pure async HTTP (no heavy browser or proxy overhead). Pay-Per-Event pricing: **`$0.001` Actor start + `$0.005` per enriched domain** (unreachable or blocked domains are never charged).
 
 ## Official Global MCP Registry & Interactive Setup Hubs
 
-Connect this Actor alongside all **22 Zero-Proxy Apify APIs** in seconds:
+Connect this Actor alongside all **22 Live APIs** in seconds:
 
-- **Official Global MCP Registry:** [`io.github.bergvictor/vimplement-mcp-toolkit`](https://registry.modelcontextprotocol.io/v0/servers?search=vimplement) — live listing in the official Model Context Protocol Registry.
-- **Interactive MCP Config Generator:** [vimplement-tools.pages.dev/mcp-server/](https://vimplement-tools.pages.dev/mcp-server/) — 1-click copy configs for Claude Desktop, Cursor, VS Code, Windsurf, and n8n.
-- **21 Free Importable n8n Workflows:** [vimplement-tools.pages.dev/n8n-templates/](https://vimplement-tools.pages.dev/n8n-templates/) — 1-click copy or download ready-to-import JSON templates (also on [GitHub](https://github.com/bergvictor/vimplement-mcp-toolkit)).
-- **20 Free Live Browser Tools:** [vimplement-tools.pages.dev](https://vimplement-tools.pages.dev) — zero-signup live checkers for email MX, AI Search GEO, Shopify, Brreg, podcasts, SEC Form D/4/13F, SAM.gov, EU TED, USASpending, ClinicalTrials & OpenFDA.
-- **Done-For-You 48h Pipeline Setup (`$299` flat):** [Book a custom Slack / HubSpot / Clay / n8n setup](https://vimplement-tools.pages.dev/dfy-setup/) — live in 48 hours, fixed price, no retainers.
+- **Official Global MCP Registry (`v1.22.0`):** [`io.github.bergvictor/vimplement-mcp-toolkit`](https://registry.modelcontextprotocol.io/v0/servers?search=vimplement) — live listing in the official Model Context Protocol Registry.
+- **Interactive MCP Config Generator:** [vimplement-tools.pages.dev/mcp-server/](https://vimplement-tools.pages.dev/mcp-server/) — 1-click copy configs for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, and n8n.
+- **22 Free MIT n8n Workflows:** [vimplement-tools.pages.dev/n8n-templates/](https://vimplement-tools.pages.dev/n8n-templates/) — 1-click copy or download ready-to-import JSON templates (also on [GitHub](https://github.com/bergvictor/vimplement-mcp-toolkit)).
+- **22 Free Live Browser Tools:** [vimplement-tools.pages.dev](https://vimplement-tools.pages.dev) — zero-signup live checkers including our [AI Search (GEO) Checker](https://vimplement-tools.pages.dev/ai-search-checker/) and [Email MX / SPF / DMARC Checker](https://vimplement-tools.pages.dev/email-mx-checker/).
+- **Done-For-You 48h Pipeline Setup (`$299` flat):** [Book a custom Slack / HubSpot / Clay / n8n setup](https://vimplement-tools.pages.dev/dfy-setup/?preset=b2b) — live in 48 hours, fixed price, no retainers.
 
-## More Fast Zero-Proxy APIs by vimplement (22 Total)
+---
+
+### More Fast Zero-Proxy APIs by Victor (`vimplement` — 22 Live APIs)
 - [B2B Email Verifier: MX, SPF, DMARC & Provider Check](https://apify.com/vimplement/b2b-email-mx-smtp-deliverability-verifier) — Verify cold email lists with Google/M365/Proofpoint detection (`$3/1k`).
 - [Norway Brreg B2B Company & CEO Registry Scraper](https://apify.com/vimplement/norway-brreg-company-lead-registry-scraper) — Official Norwegian companies, new startups & CEO roles (`$5/1k`).
 - [Website & Docs to LLM Markdown RAG Crawler](https://apify.com/vimplement/website-to-llm-markdown-rag-crawler) — Clean `llms.txt` & sitemap RAG Markdown chunks (`$2/1k`).
