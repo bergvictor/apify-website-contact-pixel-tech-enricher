@@ -1,5 +1,8 @@
 # Website Contact, Ad Pixel & Tech Stack Enricher (Fast B2B / n8n / MCP)
 
+[![Watch 45s Live Demo on YouTube](https://img.youtube.com/vi/9otUdf-1w9I/maxresdefault.jpg)](https://youtu.be/9otUdf-1w9I)
+> **Watch the live walkthrough:** [Website Contact, Ad Pixel & Tech Stack Enricher API ($5/1k | B2B n8n + Clay + MCP Demo)](https://youtu.be/9otUdf-1w9I)
+
 Zero-proxy, sub-2-second B2B website enrichment built for **n8n**, **Make**, **Clay**, sales agencies, and **Model Context Protocol (MCP)** AI agents — extract prioritized emails, phones, WhatsApp, booking links, social profiles, 21+ ad pixels, and 22+ tech-stack signals at **`$5 / 1,000` domains** (`$0.005/domain`, `$0/mo` minimum).
 
 > **Try free & compare before you automate:**
