@@ -8,7 +8,7 @@ Zero-proxy, sub-2-second B2B website enrichment built for **n8n**, **Make**, **C
 > **Try free & compare before you automate:**
 > - **Free Live Browser Checkers (zero signup):** [Free AI Search (GEO) Checker](https://vimplement-tools.pages.dev/ai-search-checker/) · [Free Email MX / SPF / DMARC Checker](https://vimplement-tools.pages.dev/email-mx-checker/)
 > - **BOFU Comparison & Guide:** [B2B Lead Enrichment & RAG API Suite (vs Clay & Apollo)](https://vimplement-tools.pages.dev/b2b-lead-enrichment-rag-api/) · [Claude Code MCP Data APIs Guide](https://vimplement-tools.pages.dev/guides/claude-code-mcp-data-apis/)
-> - **Ecosystem & Setup:** [22 Free Tools](https://vimplement-tools.pages.dev) · [22 MIT n8n Workflows](https://vimplement-tools.pages.dev/n8n-templates/) · [22 Live APIs](https://apify.com/vimplement) · [Done-For-You 48h Pipeline Setup (`$299` flat)](https://vimplement-tools.pages.dev/dfy-setup/?preset=b2b)
+> - **Ecosystem & Setup:** [22 Free Tools](https://vimplement-tools.pages.dev) · [22 MIT n8n Workflows](https://vimplement-tools.pages.dev/n8n-templates/) · [22 Live APIs](https://apify.com/vimplement) · [Async Done-For-You 48h Setup (`$299` flat)](https://vimplement-tools.pages.dev/dfy-setup/?preset=b2b)
 
 ## Why Use This API vs Clay, Apollo & BuiltWith
 
@@ -16,7 +16,7 @@ Zero-proxy, sub-2-second B2B website enrichment built for **n8n**, **Make**, **C
 | --- | --- | --- | --- | --- |
 | **Pricing** | **`$5 / 1,000` domains** (`$0.005/domain`, `$0/mo`) | Monthly credits + seat lock-in | Per-seat + export credits | Monthly or annual subscription |
 | **Data Freshness** | **Live 2-hop crawl (`/contact`, `/about`, `/imprint`)** | Waterfall of cached vendors | Static contact database | Periodic tech index |
-| **Emails, Phones & Booking** | **Ranked emails, `tel:`, WhatsApp, Calendly/Cal.com** | Multi-credit enrichment stack | Contacts only (no booking links) | Limited / separate lookup |
+| **Emails, Phones & Scheduling** | **Ranked emails, `tel:`, WhatsApp, Calendly/Cal.com** | Multi-credit enrichment stack | Contacts only (no scheduling links) | Limited / separate lookup |
 | **Ad Pixels & Tech Stack** | **21+ pixels + 22+ CMS/hosting/payment tools** | Extra enrichment credits | Not included | Tech stack only |
 | **Failed / Blocked Domains** | **`$0` charged** (zero proxies needed) | Waterfall steps still burn credits | Credit-based | Flat subscription |
 | **MCP + n8n Native** | **Yes** (Official MCP Registry + MIT n8n workflows) | Webhooks / Claygent | REST API / no native MCP | REST API / no native MCP |
@@ -40,12 +40,12 @@ Add this to Claude Desktop, Claude Code, Cursor, VS Code, or Windsurf (or genera
 ```
 
 - **n8n Synchronous Endpoint:** `POST https://api.apify.com/v2/acts/vimplement~website-contact-pixel-tech-enricher/run-sync-get-dataset-items`
-- **Done-For-You 48h B2B Pipeline (`$299` flat):** [Get enrichment + MX verification wired into HubSpot, Clay, Slack, or n8n](https://vimplement-tools.pages.dev/dfy-setup/?preset=b2b) — `$0` retainer.
+- **Optional Done-For-You 48h Async B2B Pipeline (`$299` flat):** [Request an async enrichment + MX verification pipeline wired into HubSpot, Clay, Slack, or n8n](https://vimplement-tools.pages.dev/dfy-setup/?preset=b2b) — `$0` retainer, no calls required.
 
 ## What it extracts per domain
 - **Company Identity & Pricing URL** — official `companyName` from Schema.org JSON-LD (`Organization` / `LocalBusiness`) and discovered `/pricing` or `/plans` page
 - **Prioritized Business Emails** — `founder@`, `ceo@`, `hello@`, `sales@`, `contact@` ranked first; image filenames, Sentry/Wix noise, form `placeholder`s, and `noreply@`/`example@` junk automatically stripped
-- **Phones, WhatsApp & Booking Links** — `tel:`, JSON-LD `telephone`, international numbers, `wa.me`, `Calendly`, `Cal.com`, `HubSpot Meetings`, `Appointlet`, `SavvyCal`
+- **Phones, WhatsApp & Scheduling Links** — `tel:`, JSON-LD `telephone`, international numbers, `wa.me`, `Calendly`, `Cal.com`, `HubSpot Meetings`, `Appointlet`, `SavvyCal`
 - **Social Profiles** — `LinkedIn`, `Instagram`, `TikTok`, `YouTube`, `X`, `Facebook`, `GitHub` (from HTML links + JSON-LD `sameAs`)
 - **Active Ad Pixels & Analytics (21+)** — `Meta Pixel`, `TikTok Pixel`, `Google Ads`, `GA4`, `GTM`, `Klaviyo`, `LinkedIn Insight`, `Pinterest`, `Snapchat`, `Hotjar`, `Microsoft Clarity`, `HubSpot`, `PostHog`, `Plausible`, `Segment`, `Mixpanel`, `Amplitude`, `FullStory`, `Reddit Pixel`, `X/Twitter Pixel`, `Cloudflare Web Analytics`
 - **CMS, Hosting & Tech Stack (22+)** — `Shopify`, `WooCommerce`, `WordPress`, `Webflow`, `Framer`, `Squarespace`, `Wix`, `Next.js`, `Nuxt`, `Ghost`, `Stripe`, `Paddle`, `Lemon Squeezy`, `Cloudflare`, `Vercel`, `Netlify`, `Intercom`, `Crisp`, `Zendesk`, `Smartsupp`, `Drift`, `Triple Whale`
@@ -75,7 +75,7 @@ Connect this Actor alongside all **22 Live APIs** in seconds:
 - **Interactive MCP Config Generator:** [vimplement-tools.pages.dev/mcp-server/](https://vimplement-tools.pages.dev/mcp-server/) — 1-click copy configs for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, and n8n.
 - **22 Free MIT n8n Workflows:** [vimplement-tools.pages.dev/n8n-templates/](https://vimplement-tools.pages.dev/n8n-templates/) — 1-click copy or download ready-to-import JSON templates (also on [GitHub](https://github.com/bergvictor/vimplement-mcp-toolkit)).
 - **22 Free Live Browser Tools:** [vimplement-tools.pages.dev](https://vimplement-tools.pages.dev) — zero-signup live checkers including our [AI Search (GEO) Checker](https://vimplement-tools.pages.dev/ai-search-checker/) and [Email MX / SPF / DMARC Checker](https://vimplement-tools.pages.dev/email-mx-checker/).
-- **Done-For-You 48h Pipeline Setup (`$299` flat):** [Book a custom Slack / HubSpot / Clay / n8n setup](https://vimplement-tools.pages.dev/dfy-setup/?preset=b2b) — live in 48 hours, fixed price, no retainers.
+- **Optional Done-For-You 48h Async Pipeline Setup (`$299` flat):** [Request an async Slack / HubSpot / Clay / n8n B2B enrichment pipeline](https://vimplement-tools.pages.dev/dfy-setup/?preset=b2b) — delivered async in 48 hours, fixed price, no calls or retainers.
 
 ---
 
